@@ -1,10 +1,29 @@
-// DEV ONLY — demo catalog used until MongoDB is wired up in phase 2.
-// Every product is clearly labeled "DEMO". Delete this folder before launch
-// (see PRODUCTION.md). Images live in /public/demo/.
+// DEV ONLY — demo catalog, inserted into MongoDB by `npm run seed` and
+// removed by `npm run seed:remove`. Every product is clearly labeled "DEMO".
+// Delete this folder before launch (see PRODUCTION.md).
 
-import type { Category, Product } from "@/types/catalog";
+export interface SeedCategory {
+  slug: string;
+  nameEn: string;
+  nameBn: string;
+  image: string;
+}
 
-export const demoCategories: Category[] = [
+export interface SeedProduct {
+  id: string;
+  slug: string;
+  name: string;
+  categorySlug: string;
+  descriptionBn: string;
+  images: { src: string; alt: string }[];
+  variants: { sku: string; color: string; price: number; stock: number }[];
+  specs: { labelBn: string; value: string }[];
+  isFeatured: boolean;
+  isNew: boolean;
+  createdAt: string;
+}
+
+export const demoCategories: SeedCategory[] = [
   { slug: "mens", nameEn: "Men's Watches", nameBn: "পুরুষদের ঘড়ি", image: "/demo/mens-classic.jpg" },
   { slug: "womens", nameEn: "Women's Watches", nameBn: "নারীদের ঘড়ি", image: "/demo/womens-rose.jpg" },
   { slug: "couple", nameEn: "Couple Sets", nameBn: "কাপল সেট", image: "/demo/couple-set.jpg" },
@@ -14,11 +33,11 @@ export const demoCategories: Category[] = [
 const demoNote =
   "\n\nএটি একটি ডেমো পণ্য — শুধু ওয়েবসাইট পরীক্ষার জন্য। আসল পণ্য শিগগিরই যোগ করা হবে।";
 
-function product(p: Omit<Product, "descriptionBn"> & { descriptionBn: string }): Product {
+function product(p: SeedProduct): SeedProduct {
   return { ...p, name: `DEMO \u2014 ${p.name}`, descriptionBn: p.descriptionBn + demoNote };
 }
 
-export const demoProducts: Product[] = [
+export const demoProducts: SeedProduct[] = [
   product({
     id: "d1", slug: "demo-classic-gold-leather", name: "Classic Gold Leather",
     categorySlug: "mens", createdAt: "2026-12-28", isFeatured: true, isNew: true,

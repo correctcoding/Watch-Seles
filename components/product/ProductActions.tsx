@@ -1,16 +1,44 @@
 "use client";
-// Variant picker + price + stock + action buttons.
-// Order Now / Add to Cart are intentionally disabled until checkout ships
-// in phase 2 — we never pretend ordering works when it does not.
+// Variant picker + price + stock + real cart actions.
+// "Order Now" adds the item and goes straight to checkout.
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { MessageCircle, ShoppingBag, Zap } from "lucide-react";
-import type { ProductVariant } from "@/types/catalog";
+import type { Product } from "@/types/catalog";
 import { formatTaka } from "@/lib/format";
+import { useCart } from "@/components/cart/CartProvider";
 
-export default function ProductActions({ variants }: { variants: ProductVariant[] }) {
+interface ProductActionsProps {
+  product: Product;
+  whatsappNumber: string; // "" until the owner sets it in Settings
+}
+
+export default function ProductActions({ product, whatsappNumber }: ProductActionsProps) {
+  const { variants } = product;
   const [selected, setSelected] = useState(variants[0]);
+  const { addItem } = useCart();
+  const router = useRouter();
   const inStock = selected.stock > 0;
+
+  function cartItem() {
+    return {
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      sku: selected.sku,
+      color: selected.color,
+      price: selected.price,
+      image: product.images[0]?.src ?? "",
+      maxStock: selected.stock,
+    };
+  }
+
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/88${whatsappNumber}?text=${encodeURIComponent(
+        `আসসালামু আলাইকুম। আমি এই ঘড়িটি অর্ডার করতে চাই: ${product.name} (${selected.color})`,
+      )}`
+    : null;
 
   return (
     <div>
@@ -44,34 +72,51 @@ export default function ProductActions({ variants }: { variants: ProductVariant[
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <button
           type="button"
-          disabled
-          className="flex items-center justify-center gap-2 bg-gold px-6 py-3.5 text-sm font-medium uppercase tracking-widest text-ink opacity-50"
-          title="অর্ডার ব্যবস্থা শিগগির চালু হবে"
+          disabled={!inStock}
+          onClick={() => {
+            addItem(cartItem());
+            router.push("/checkout");
+          }}
+          className="flex items-center justify-center gap-2 bg-gold px-6 py-3.5 text-sm font-medium uppercase tracking-widest text-ink transition-colors hover:bg-gold-bright disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Zap className="h-4 w-4" aria-hidden /> Order Now
         </button>
         <button
           type="button"
-          disabled
-          className="flex items-center justify-center gap-2 border border-line px-6 py-3.5 text-sm uppercase tracking-widest text-ivory opacity-50"
-          title="কার্ট শিগগির চালু হবে"
+          disabled={!inStock}
+          onClick={() => addItem(cartItem())}
+          className="flex items-center justify-center gap-2 border border-line px-6 py-3.5 text-sm uppercase tracking-widest text-ivory transition-colors hover:border-gold hover:text-gold disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ShoppingBag className="h-4 w-4" aria-hidden /> Add to Cart
         </button>
       </div>
-      <p className="mt-2 font-bangla text-xs text-mist">
-        অর্ডার ও কার্ট ব্যবস্থা শিগগির চালু হবে (ফেজ ২-এ তৈরি হচ্ছে)।
-      </p>
+      {!inStock && (
+        <p className="mt-2 font-bangla text-xs text-mist">
+          এই ভ্যারিয়েন্টের স্টক শেষ — অন্য কালার দেখুন বা পরে আসুন।
+        </p>
+      )}
 
-      <button
-        type="button"
-        disabled
-        className="mt-4 flex w-full items-center justify-center gap-2 border border-line px-6 py-3 font-bangla text-sm text-mist opacity-60"
-        title="WhatsApp নম্বর যোগ করা হলে চালু হবে"
-      >
-        <MessageCircle className="h-4 w-4" aria-hidden />
-        WhatsApp-এ অর্ডার করুন — [নম্বর যোগ করা হবে]
-      </button>
+      {whatsappHref ? (
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex w-full items-center justify-center gap-2 border border-line px-6 py-3 font-bangla text-sm text-ivory transition-colors hover:border-gold hover:text-gold"
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden />
+          WhatsApp-এ অর্ডার করুন
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          className="mt-4 flex w-full items-center justify-center gap-2 border border-line px-6 py-3 font-bangla text-sm text-mist opacity-60"
+          title="WhatsApp নম্বর সেটিংসে যোগ করা হলে চালু হবে"
+        >
+          <MessageCircle className="h-4 w-4" aria-hidden />
+          WhatsApp-এ অর্ডার — [নম্বর যোগ করা হবে]
+        </button>
+      )}
     </div>
   );
 }

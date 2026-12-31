@@ -3,11 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Product } from "@/types/catalog";
 import { priceLabel, totalStock } from "@/lib/format";
-import { getCategory } from "@/lib/catalog";
 
 export default function ProductCard({ product }: { product: Product }) {
   const outOfStock = totalStock(product) === 0;
-  const category = getCategory(product.categorySlug);
 
   return (
     <Link href={`/product/${product.slug}`} className="group block">
@@ -35,7 +33,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.name}
         </h3>
         <p className="mt-0.5 font-bangla text-xs text-mist">
-          {category?.nameBn}
+          {product.categoryNameBn}
         </p>
         <p className="mt-1 text-sm font-medium text-gold">
           {priceLabel(product)}

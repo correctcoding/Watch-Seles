@@ -29,8 +29,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const sort = first(params.sort) as SortKey | undefined;
   const page = Number(first(params.page)) || 1;
 
-  const result = queryProducts({ category, q, price, sort, page });
-  const activeCategory = category ? getCategory(category) : undefined;
+  const result = await queryProducts({ category, q, price, sort, page });
+  const activeCategory = category ? await getCategory(category) : undefined;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">

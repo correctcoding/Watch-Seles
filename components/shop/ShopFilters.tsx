@@ -24,8 +24,8 @@ const sortOptions = [
   { value: "price-desc", label: "দাম: বেশি থেকে কম" },
 ];
 
-export default function ShopFilters({ category, q, price, sort }: ShopFiltersProps) {
-  const categories = getCategories();
+export default async function ShopFilters({ category, q, price, sort }: ShopFiltersProps) {
+  const categories = await getCategories();
   const chipBase =
     "whitespace-nowrap border px-4 py-1.5 text-sm transition-colors";
 

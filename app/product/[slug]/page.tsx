@@ -7,6 +7,10 @@ import ProductActions from "@/components/product/ProductActions";
 import ProductCard from "@/components/product/ProductCard";
 import SectionHeading from "@/components/ui/SectionHeading";
 import { getCategory, getProductBySlug, getRelated } from "@/lib/catalog";
+import { getSettings } from "@/services/settings";
+
+// Product pages refresh within a minute; admin edits revalidate immediately.
+export const revalidate = 60;
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -14,7 +18,7 @@ interface ProductPageProps {
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound(); // real 404 status before streaming starts
   return {
     title: product.name,
@@ -29,11 +33,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const category = getCategory(product.categorySlug);
-  const related = getRelated(product, 4);
+  const category = await getCategory(product.categorySlug);
+  const related = await getRelated(product, 4);
+  const settings = await getSettings();
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -55,7 +60,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
           <h1 className="mt-1 font-display text-2xl sm:text-3xl">{product.name}</h1>
           <div className="gold-line my-5 w-24" aria-hidden />
 
-          <ProductActions variants={product.variants} />
+          <ProductActions
+            product={product}
+            whatsappNumber={settings.whatsappNumber}
+          />
 
           <div className="mt-8">
             <h2 className="font-bangla text-base font-semibold">বিবরণ</h2>

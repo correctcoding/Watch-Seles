@@ -20,9 +20,12 @@ function ViewAllLink({ href }: { href: string }) {
   );
 }
 
-export default function HomePage() {
-  const newArrivals = getNewArrivals(4);
-  const featured = getFeatured(4);
+// Re-render at most every 5 minutes; admin edits also revalidate this page.
+export const revalidate = 300;
+
+export default async function HomePage() {
+  const newArrivals = await getNewArrivals(4);
+  const featured = await getFeatured(4);
 
   return (
     <>

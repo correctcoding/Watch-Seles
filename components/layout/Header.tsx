@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Menu, X, ShoppingBag } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useCart } from "@/components/cart/CartProvider";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -19,6 +20,7 @@ const navLinks = [
 export default function Header() {
   const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const { count, openCart } = useCart();
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-ink/90 backdrop-blur">
@@ -47,12 +49,16 @@ export default function Header() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="relative p-2 text-mist"
-            title="কার্ট শিগগির চালু হবে (ফেজ ২)"
-            aria-disabled="true"
+            className="relative p-2 text-ivory transition-colors hover:text-gold"
+            onClick={openCart}
+            aria-label={`Cart, ${count} items`}
           >
             <ShoppingBag className="h-5 w-5" aria-hidden />
-            <span className="sr-only">Cart (শিগগির চালু হবে)</span>
+            {count > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-semibold text-ink">
+                {count}
+              </span>
+            )}
           </button>
           <button
             type="button"

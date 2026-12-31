@@ -4,8 +4,8 @@ import Link from "next/link";
 import { getCategories } from "@/lib/catalog";
 import FadeUp from "@/components/motion/FadeUp";
 
-export default function CategoryGrid() {
-  const categories = getCategories();
+export default async function CategoryGrid() {
+  const categories = await getCategories();
 
   return (
     <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

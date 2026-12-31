@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## Phase 2 — 2027-01-01
+
+- MongoDB (Mongoose) wired in: local dev replica set with transactions
+  (`npm run dev:db`), production needs only MONGODB_URI (Atlas) — no code change
+- Models: User, Category, Product, Order, Coupon, Settings, RateLimit, AuditLog
+- Seed: `npm run seed` (first admin from env + DEMO catalog + DEMO10 coupon),
+  `npm run seed:remove` deletes demo data only
+- Cart: drawer + cart page (localStorage; prices re-checked on server)
+- Checkout: one page — BD phone validation, area charges, coupon, server-side
+  totals, bKash/Nagad number with copy button + Send Money instructions,
+  sender number + TrxID. ONE DB transaction: stock down + coupon count + order.
+- Order rules: idempotency key (double submit safe), TrxID unique while active,
+  status machine (payment_review → confirmed → shipped → delivered; cancelled/
+  rejected/returned), stock restored at most once, TrxID released on reject/cancel
+- Order tracking by order number + phone (rate limited)
+- Auth.js login (phone/email + password, bcrypt 12, login rate limited)
+- Admin (requested early): product list with search/publish-toggle/archive,
+  full product editor (images upload/remove/reorder, variants, specs, flags),
+  image upload behind one storage interface (dev: local folder)
+- Rate limiting via MongoDB TTL records (serverless-safe)
+- Tests: 23 passing (pricing, status machine, validators/injection, admin guard,
+  + integration: stock race, duplicate TrxID, double submit, status flow)
+
 ## Phase 1 — 2027-01-01
 
 - ARCHITECTURE.md: routes, data models, order flow, folder rules
