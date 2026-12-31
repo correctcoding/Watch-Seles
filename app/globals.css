@@ -1,0 +1,61 @@
+/* Design system: black & gold luxury. All brand colors and fonts live here. */
+@import "tailwindcss";
+
+@theme {
+  /* Brand colors — change these to re-theme the whole site */
+  --color-ink: #0a0a0a; /* page background */
+  --color-coal: #121110; /* slightly raised background */
+  --color-panel: #171411; /* product photo panels, cards */
+  --color-raised: #1e1a16; /* hover / input backgrounds */
+  --color-line: #2a251e; /* thin borders */
+  --color-ivory: #f5f1ea; /* main text */
+  --color-mist: #a79e90; /* muted text */
+  --color-gold: #c9a96a; /* accent */
+  --color-gold-bright: #e5cc94; /* accent hover */
+  --color-ok: #7cb98a; /* in stock / success */
+  --color-bad: #d08080; /* errors / out of stock */
+
+  /* Fonts (loaded in app/layout.tsx via next/font) */
+  --font-sans: var(--font-inter), var(--font-hind), ui-sans-serif, system-ui,
+    sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-bangla: var(--font-hind), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-ink text-ivory font-sans antialiased;
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+/* Thin gold divider line */
+.gold-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(201 169 106 / 0.5),
+    transparent
+  );
+}
+
+/* Visible focus for keyboard users */
+:focus-visible {
+  outline: 1px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
