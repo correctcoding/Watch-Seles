@@ -38,6 +38,7 @@ export default function ProductForm({ categories, initial }: ProductFormProps) {
     ],
   );
   const [specs, setSpecs] = useState<SpecRow[]>(initial?.specs ?? []);
+  const [codAvailable, setCodAvailable] = useState(initial?.codAvailable ?? true);
   const [isPublished, setIsPublished] = useState(initial?.isPublished ?? false);
   const [isFeatured, setIsFeatured] = useState(initial?.isFeatured ?? false);
   const [isNewArrival, setIsNewArrival] = useState(initial?.isNewArrival ?? false);
@@ -85,6 +86,7 @@ export default function ProductForm({ categories, initial }: ProductFormProps) {
         stock: Number(v.stock),
       })),
       specs: specs.filter((s) => s.labelBn.trim() && s.value.trim()),
+      codAvailable,
       isPublished,
       isFeatured,
       isNewArrival,
@@ -197,6 +199,7 @@ export default function ProductForm({ categories, initial }: ProductFormProps) {
 
         <section className="flex flex-wrap gap-5 font-bangla text-sm">
           {([
+            ["ক্যাশ অন ডেলিভারি (COD) চালু", codAvailable, setCodAvailable],
             ["প্রকাশিত (শপে দেখাবে)", isPublished, setIsPublished],
             ["Best Sellers-এ দেখান", isFeatured, setIsFeatured],
             ["New Arrival ব্যাজ", isNewArrival, setIsNewArrival],

@@ -41,6 +41,7 @@ function toProduct(doc: ProductDoc, categories: Map<string, CategoryDoc>): Produ
       stock: v.stock,
     })),
     specs: doc.specs.map((s) => ({ labelBn: s.labelBn, value: s.value })),
+    codAvailable: doc.codAvailable !== false,
     isFeatured: doc.isFeatured,
     isNew: doc.isNewArrival,
     createdAt: doc.createdAt.toISOString(),

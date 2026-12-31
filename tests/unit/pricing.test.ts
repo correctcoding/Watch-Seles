@@ -35,13 +35,37 @@ describe("pricing", () => {
     expect(calcDeliveryCharge("outside_dhaka", charges)).toBe(130);
   });
 
-  it("totals: COD = subtotal - discount; advance = delivery charge only", () => {
+  it("COD on: advance = delivery charge only, rest collected on delivery", () => {
     const totals = calcTotals(
       [{ unitPrice: 850, quantity: 1 }],
       { type: "percent", value: 10, minOrder: 500 },
       "outside_dhaka",
       charges,
+      true,
     );
-    expect(totals).toEqual({ subtotal: 850, discount: 85, deliveryCharge: 130, codAmount: 765 });
+    expect(totals).toEqual({
+      subtotal: 850,
+      discount: 85,
+      deliveryCharge: 130,
+      advanceAmount: 130,
+      codAmount: 765,
+    });
+  });
+
+  it("COD off: full amount + charge paid in advance, nothing on delivery", () => {
+    const totals = calcTotals(
+      [{ unitPrice: 850, quantity: 1 }],
+      { type: "percent", value: 10, minOrder: 500 },
+      "outside_dhaka",
+      charges,
+      false,
+    );
+    expect(totals).toEqual({
+      subtotal: 850,
+      discount: 85,
+      deliveryCharge: 130,
+      advanceAmount: 895, // 765 + 130
+      codAmount: 0,
+    });
   });
 });

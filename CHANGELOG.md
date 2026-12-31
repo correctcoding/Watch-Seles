@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## Phase 2.1 — 2027-01-01 (per-product COD switch)
+
+- Product gets a `codAvailable` flag, editable in the admin product form
+- COD on (default): customer sends only the delivery charge in advance
+- COD off: full amount (price − discount + delivery charge) must be sent
+  in advance by bKash/Nagad; nothing is collected on delivery
+- If a cart mixes COD and non-COD items, the whole order becomes advance-paid
+- Shown on product page, cart, checkout totals, success page and tracking
+- Orders store `advanceAmount` separately; all totals still server-computed
+- Tests: 26 passing (new unit + integration cases for COD off)
+
 ## Phase 2 — 2027-01-01
 
 - MongoDB (Mongoose) wired in: local dev replica set with transactions

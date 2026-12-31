@@ -22,6 +22,7 @@ export interface CartItem {
   image: string;
   quantity: number;
   maxStock: number;
+  codAvailable: boolean;
 }
 
 interface CartContextValue {

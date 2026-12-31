@@ -64,13 +64,18 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
             <div className="flex justify-between text-ok"><dt>ডিসকাউন্ট</dt><dd>&minus;{formatTaka(order.discount)}</dd></div>
           )}
           <div className="flex justify-between">
-            <dt className="text-mist">
-              ডেলিভারি চার্জ ({order.paymentMethod === "bkash" ? "bKash" : "Nagad"}-এ পাঠিয়েছেন)
-            </dt>
+            <dt className="text-mist">ডেলিভারি চার্জ</dt>
             <dd>{formatTaka(order.deliveryCharge)}</dd>
           </div>
+          <div className="flex justify-between">
+            <dt className="text-mist">
+              অগ্রিম পাঠিয়েছেন ({order.paymentMethod === "bkash" ? "bKash" : "Nagad"})
+            </dt>
+            <dd>{formatTaka(order.advanceAmount)}</dd>
+          </div>
           <div className="flex justify-between font-semibold text-gold">
-            <dt>ডেলিভারিতে ক্যাশে দেবেন</dt><dd>{formatTaka(order.codAmount)}</dd>
+            <dt>ডেলিভারিতে ক্যাশে দেবেন</dt>
+            <dd>{order.codAmount === 0 ? "৳0 (পুরো টাকা অগ্রিম)" : formatTaka(order.codAmount)}</dd>
           </div>
         </dl>
       </div>

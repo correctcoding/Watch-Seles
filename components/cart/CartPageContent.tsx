@@ -42,6 +42,9 @@ export default function CartPageContent() {
                 {item.name}
               </Link>
               <p className="text-xs text-mist">{item.color}</p>
+              {item.codAvailable === false && (
+                <p className="font-bangla text-xs text-gold">পুরো দাম অগ্রিম পাঠাতে হবে (COD নেই)</p>
+              )}
               <p className="mt-1 text-sm text-gold">{formatTaka(item.price)}</p>
               <div className="mt-2 flex items-center gap-4">
                 <div className="flex items-center border border-line">

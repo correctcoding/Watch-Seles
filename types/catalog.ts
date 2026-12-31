@@ -31,6 +31,7 @@ export interface Product {
   images: ProductImage[];
   variants: ProductVariant[];
   specs: { labelBn: string; value: string }[];
+  codAvailable: boolean;
   isFeatured: boolean;
   isNew: boolean;
   createdAt: string; // ISO date

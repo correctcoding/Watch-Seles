@@ -95,7 +95,9 @@ export default function TrackOrderForm() {
             <div className="gold-line my-3" aria-hidden />
             <p className="flex justify-between font-semibold text-gold">
               <span>ডেলিভারিতে দেবেন</span>
-              <span>{formatTaka(order.codAmount)}</span>
+              <span>
+                {order.codAmount === 0 ? "৳0 — পুরো টাকা অগ্রিম পরিশোধিত" : formatTaka(order.codAmount)}
+              </span>
             </p>
           </div>
         </div>

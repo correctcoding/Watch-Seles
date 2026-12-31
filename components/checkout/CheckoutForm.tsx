@@ -184,11 +184,18 @@ export default function CheckoutForm({ bkash, nagad, chargeInside, chargeOutside
             <div className="flex justify-between"><dt className="text-mist">ডেলিভারি চার্জ</dt><dd>{formatTaka(totals.deliveryCharge)}</dd></div>
             <div className="gold-line my-2" aria-hidden />
             <div className="flex justify-between font-semibold text-gold">
-              <dt>এখন পাঠাবেন (ডেলিভারি চার্জ)</dt><dd>{formatTaka(totals.deliveryCharge)}</dd>
+              <dt>{totals.codAmount === 0 ? "এখন পাঠাবেন (পুরো টাকা)" : "এখন পাঠাবেন (ডেলিভারি চার্জ)"}</dt>
+              <dd>{formatTaka(totals.advanceAmount)}</dd>
             </div>
             <div className="flex justify-between font-semibold">
               <dt>ডেলিভারিতে দেবেন (ক্যাশ)</dt><dd>{formatTaka(totals.codAmount)}</dd>
             </div>
+            {totals.codAmount === 0 && (
+              <p className="pt-1 text-xs leading-relaxed text-gold">
+                এই অর্ডারের পণ্যে ক্যাশ অন ডেলিভারি নেই, তাই পণ্যের দাম + ডেলিভারি
+                চার্জ একসাথে অগ্রিম পাঠাতে হবে।
+              </p>
+            )}
           </dl>
         )}
       </section>
@@ -218,7 +225,7 @@ export default function CheckoutForm({ bkash, nagad, chargeInside, chargeOutside
           <p className="mt-2 font-bangla text-xs leading-relaxed text-mist">{channel.instructionsBn}</p>
           {totals && (
             <p className="mt-2 font-bangla text-xs text-gold">
-              পাঠানোর পরিমাণ: {formatTaka(totals.deliveryCharge)}
+              পাঠানোর পরিমাণ: {formatTaka(totals.advanceAmount)}
             </p>
           )}
         </div>

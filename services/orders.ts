@@ -21,6 +21,7 @@ export interface SafeOrder {
   subtotal: number;
   discount: number;
   deliveryCharge: number;
+  advanceAmount: number;
   codAmount: number;
   paymentMethod: "bkash" | "nagad";
   accountNumberPaidTo: string;
@@ -42,6 +43,7 @@ function toSafeOrder(doc: InstanceType<typeof Order> | Record<string, never> | n
     subtotal: number;
     discount: number;
     deliveryCharge: number;
+    advanceAmount?: number;
     codAmount: number;
     payment: {
       method: "bkash" | "nagad";
@@ -71,6 +73,7 @@ function toSafeOrder(doc: InstanceType<typeof Order> | Record<string, never> | n
     subtotal: o.subtotal,
     discount: o.discount,
     deliveryCharge: o.deliveryCharge,
+    advanceAmount: o.advanceAmount ?? o.deliveryCharge,
     codAmount: o.codAmount,
     paymentMethod: o.payment.method,
     accountNumberPaidTo: o.payment.accountNumberPaidTo,

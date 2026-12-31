@@ -18,10 +18,11 @@ interface PricedOrderItem extends OrderItemDoc {
   quantity: number;
 }
 
-/** Load products and build order items with DB prices (never browser prices). */
+/** Load products and build order items with DB prices (never browser prices).
+ *  codAllowed is true only when EVERY product in the order supports COD. */
 async function priceItems(
   items: QuoteInput["items"],
-): Promise<PricedOrderItem[]> {
+): Promise<{ items: PricedOrderItem[]; codAllowed: boolean }> {
   const ids = items.map((i) => i.productId);
   const products = await Product.find({
     _id: { $in: ids },
@@ -30,13 +31,15 @@ async function priceItems(
   }).lean();
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
-  return items.map((item) => {
+  let codAllowed = true;
+  const priced = items.map((item) => {
     const product = byId.get(item.productId);
     if (!product) throw new CheckoutError("একটি পণ্য আর পাওয়া যাচ্ছে না। কার্ট থেকে বাদ দিন।");
     const variant = product.variants.find((v) => v.sku === item.sku);
     if (!variant) throw new CheckoutError(`${product.name} — এই ভ্যারিয়েন্টটি আর নেই।`);
     if (variant.stock < item.quantity)
       throw new CheckoutError(`${product.name} (${variant.color}) — পর্যাপ্ত স্টক নেই।`);
+    if (product.codAvailable === false) codAllowed = false;
     return {
       product: product._id,
       name: product.name,
@@ -47,6 +50,7 @@ async function priceItems(
       image: product.images[0]?.url ?? "",
     };
   });
+  return { items: priced, codAllowed };
 }
 
 async function findCoupon(code: string): Promise<CouponRule | null> {
@@ -63,15 +67,21 @@ async function findCoupon(code: string): Promise<CouponRule | null> {
 /** Server-side totals preview for the checkout page. */
 export async function quoteTotals(input: QuoteInput): Promise<OrderTotals> {
   await connectDb();
-  const [items, coupon, settings] = [
+  const [{ items, codAllowed }, coupon, settings] = [
     await priceItems(input.items),
     await findCoupon(input.couponCode),
     await getSettings(),
   ];
-  const totals = calcTotals(items, coupon, input.area, {
-    insideDhaka: settings.deliveryChargeInsideDhaka,
-    outsideDhaka: settings.deliveryChargeOutsideDhaka,
-  });
+  const totals = calcTotals(
+    items,
+    coupon,
+    input.area,
+    {
+      insideDhaka: settings.deliveryChargeInsideDhaka,
+      outsideDhaka: settings.deliveryChargeOutsideDhaka,
+    },
+    codAllowed,
+  );
   if (coupon && totals.discount === 0)
     throw new CheckoutError(
       `এই কুপনের জন্য ন্যূনতম অর্ডার ${coupon.minOrder} টাকা।`,
@@ -82,6 +92,7 @@ export async function quoteTotals(input: QuoteInput): Promise<OrderTotals> {
 export interface CreateOrderResult {
   orderNumber: string;
   codAmount: number;
+  advanceAmount: number;
   deliveryCharge: number;
 }
 
@@ -96,6 +107,7 @@ export async function createOrder(
     return {
       orderNumber: existing.orderNumber,
       codAmount: existing.codAmount,
+      advanceAmount: existing.advanceAmount ?? existing.deliveryCharge,
       deliveryCharge: existing.deliveryCharge,
     };
   }
@@ -105,12 +117,18 @@ export async function createOrder(
   if (!channel.enabled || !channel.number)
     throw new CheckoutError("এই পেমেন্ট মাধ্যমটি এখন বন্ধ আছে। অন্যটি ব্যবহার করুন।");
 
-  const items = await priceItems(input.items);
+  const { items, codAllowed } = await priceItems(input.items);
   const coupon = await findCoupon(input.couponCode);
-  const totals = calcTotals(items, coupon, input.area, {
-    insideDhaka: settings.deliveryChargeInsideDhaka,
-    outsideDhaka: settings.deliveryChargeOutsideDhaka,
-  });
+  const totals = calcTotals(
+    items,
+    coupon,
+    input.area,
+    {
+      insideDhaka: settings.deliveryChargeInsideDhaka,
+      outsideDhaka: settings.deliveryChargeOutsideDhaka,
+    },
+    codAllowed,
+  );
   if (coupon && totals.discount === 0)
     throw new CheckoutError(`এই কুপনের জন্য ন্যূনতম অর্ডার ${coupon.minOrder} টাকা।`);
 
@@ -166,6 +184,7 @@ export async function createOrder(
             discount: totals.discount,
             couponCode: input.couponCode || undefined,
             deliveryCharge: totals.deliveryCharge,
+            advanceAmount: totals.advanceAmount,
             codAmount: totals.codAmount,
             payment: {
               method: input.paymentMethod,
@@ -189,6 +208,7 @@ export async function createOrder(
     return {
       orderNumber: ord.orderNumber,
       codAmount: ord.codAmount,
+      advanceAmount: ord.advanceAmount,
       deliveryCharge: ord.deliveryCharge,
     };
   } catch (err: unknown) {

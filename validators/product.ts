@@ -43,6 +43,7 @@ export const productFormSchema = z.object({
       }),
     )
     .max(12),
+  codAvailable: z.boolean(),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),
   isNewArrival: z.boolean(),

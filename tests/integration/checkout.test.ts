@@ -95,6 +95,22 @@ describe("checkout transaction", () => {
     expect(product?.variants[0].stock).toBe(0); // reduced once only
   });
 
+  it("non-COD product: full amount must be paid in advance", async () => {
+    await Product.updateOne({ _id: productId }, { $set: { codAvailable: false } });
+    const placed = await createOrder(input());
+    expect(placed.codAmount).toBe(0);
+    expect(placed.advanceAmount).toBe(800 + 70); // price + inside-Dhaka charge
+    const doc = await Order.findOne({ orderNumber: placed.orderNumber }).lean();
+    expect(doc?.advanceAmount).toBe(870);
+    expect(doc?.codAmount).toBe(0);
+  });
+
+  it("COD product keeps advance = delivery charge only", async () => {
+    const placed = await createOrder(input());
+    expect(placed.advanceAmount).toBe(70);
+    expect(placed.codAmount).toBe(800);
+  });
+
   it("insufficient stock fails before any write", async () => {
     await expect(
       createOrder(input({ items: [{ productId, sku: "TEST-SKU-1", quantity: 3 }] })),

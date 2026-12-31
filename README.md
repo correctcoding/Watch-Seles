@@ -53,6 +53,7 @@ Admin panel: `/admin/login` — first account comes from
 | Demo-mode banner | `components/ui/DemoBanner.tsx` (remove from `app/layout.tsx`) |
 | Delivery charges, bKash/Nagad numbers, instructions | Database `settings` document — admin Settings UI comes in phase 3 |
 | Order statuses + allowed changes | `services/orderStatus.ts` |
+| COD on/off per product | Admin → product edit → "ক্যাশ অন ডেলিভারি (COD) চালু" checkbox |
 | Pricing/discount rules | `services/pricing.ts` |
 | Checkout labels/texts (Bangla) | `components/checkout/CheckoutForm.tsx` |
 

@@ -31,6 +31,7 @@ export default function ProductActions({ product, whatsappNumber }: ProductActio
       price: selected.price,
       image: product.images[0]?.src ?? "",
       maxStock: selected.stock,
+      codAvailable: product.codAvailable,
     };
   }
 
@@ -46,6 +47,15 @@ export default function ProductActions({ product, whatsappNumber }: ProductActio
       <p className={`mt-2 font-bangla text-sm ${inStock ? "text-ok" : "text-bad"}`}>
         {inStock ? `স্টকে আছে (${selected.stock}টি)` : "স্টক শেষ"}
       </p>
+      {product.codAvailable ? (
+        <p className="mt-1 font-bangla text-xs text-ok">
+          ✓ ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে দাম দিন (শুধু ডেলিভারি চার্জ অগ্রিম)
+        </p>
+      ) : (
+        <p className="mt-1 font-bangla text-xs text-gold">
+          এই পণ্যে ক্যাশ অন ডেলিভারি নেই — পুরো দাম অগ্রিম বিকাশ/নগদে পাঠাতে হবে
+        </p>
+      )}
 
       {variants.length > 1 && (
         <div className="mt-5">

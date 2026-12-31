@@ -67,6 +67,9 @@ export default function CartDrawer() {
                           {item.name}
                         </Link>
                         <p className="text-xs text-mist">{item.color}</p>
+                        {item.codAvailable === false && (
+                          <p className="font-bangla text-[10px] text-gold">পুরো দাম অগ্রিম পাঠাতে হবে</p>
+                        )}
                         <div className="mt-2 flex items-center justify-between">
                           <div className="flex items-center border border-line">
                             <button type="button" className="p-1.5 text-mist hover:text-gold" onClick={() => setQuantity(item.sku, item.quantity - 1)} aria-label="কমান">

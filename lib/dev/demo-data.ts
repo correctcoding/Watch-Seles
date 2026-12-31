@@ -21,6 +21,8 @@ export interface SeedProduct {
   isFeatured: boolean;
   isNew: boolean;
   createdAt: string;
+  /** false = no cash on delivery, full advance payment (default true) */
+  codAvailable?: boolean;
 }
 
 export const demoCategories: SeedCategory[] = [
@@ -136,6 +138,7 @@ export const demoProducts: SeedProduct[] = [
   product({
     id: "d8", slug: "demo-couple-royal-set", name: "Couple Royal Set",
     categorySlug: "couple", createdAt: "2026-12-25", isFeatured: true, isNew: true,
+    codAvailable: false, // demo: this one needs full advance payment
     descriptionBn: "ম্যাচিং কাপল সেট — একটি বড় ও একটি ছোট ঘড়ি, দুটোই গোল্ড কেস ও কালো ডায়াল। বিবাহবার্ষিকী বা উপহারের জন্য দারুণ।",
     images: [{ src: "/demo/couple-set.jpg", alt: "DEMO Couple Royal Set watches" }],
     variants: [{ sku: "DEMO-CR-GLD", color: "Gold / Black", price: 1690, stock: 6 }],

@@ -81,6 +81,7 @@ async function main() {
           specs: p.specs,
           minPrice: derived.minPrice,
           totalStock: derived.totalStock,
+          codAvailable: p.codAvailable ?? true,
           isPublished: true,
           isArchived: false,
           isFeatured: p.isFeatured,

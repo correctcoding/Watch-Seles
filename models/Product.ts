@@ -29,6 +29,7 @@ export interface ProductDoc {
   variants: VariantDoc[];
   specs: { labelBn: string; value: string }[];
   badges: string[];
+  codAvailable: boolean; // false = full advance payment required
   minPrice: number;
   totalStock: number;
   isPublished: boolean;
@@ -87,6 +88,7 @@ const productSchema = new Schema<ProductDoc>(
       default: [],
     },
     badges: { type: [String], default: [] },
+    codAvailable: { type: Boolean, default: true },
     minPrice: { type: Number, required: true, index: true },
     totalStock: { type: Number, required: true, default: 0 },
     isPublished: { type: Boolean, default: false, index: true },

@@ -74,6 +74,7 @@ export async function createProduct(
     specs: input.specs,
     minPrice: derived.minPrice,
     totalStock: derived.totalStock,
+    codAvailable: input.codAvailable,
     isPublished: input.isPublished,
     isFeatured: input.isFeatured,
     isNewArrival: input.isNewArrival,
@@ -112,6 +113,7 @@ export async function updateProduct(
   const derived = computeDerived(input.variants);
   product.minPrice = derived.minPrice;
   product.totalStock = derived.totalStock;
+  product.codAvailable = input.codAvailable;
   product.isPublished = input.isPublished;
   product.isFeatured = input.isFeatured;
   product.isNewArrival = input.isNewArrival;
@@ -183,6 +185,7 @@ export async function getAdminProduct(id: string): Promise<AdminProductDetail | 
       stock: v.stock,
     })),
     specs: doc.specs.map((s) => ({ labelBn: s.labelBn, value: s.value })),
+    codAvailable: doc.codAvailable !== false,
     isPublished: doc.isPublished,
     isFeatured: doc.isFeatured,
     isNewArrival: doc.isNewArrival,

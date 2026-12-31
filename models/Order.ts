@@ -36,7 +36,8 @@ export interface OrderDoc {
   discount: number;
   couponCode?: string;
   deliveryCharge: number;
-  codAmount: number; // to collect on delivery = subtotal - discount
+  advanceAmount: number; // paid in advance: charge (+ full price if COD off)
+  codAmount: number; // to collect on delivery (0 when COD is off)
   payment: {
     method: "bkash" | "nagad";
     accountNumberPaidTo: string; // snapshot of the number shown at checkout
@@ -90,6 +91,7 @@ const orderSchema = new Schema<OrderDoc>(
     discount: { type: Number, required: true, default: 0 },
     couponCode: { type: String },
     deliveryCharge: { type: Number, required: true },
+    advanceAmount: { type: Number, required: true },
     codAmount: { type: Number, required: true },
     payment: {
       method: { type: String, enum: ["bkash", "nagad"], required: true },

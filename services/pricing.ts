@@ -41,8 +41,12 @@ export function calcDeliveryCharge(area: Area, charges: DeliveryCharges): number
 export interface OrderTotals {
   subtotal: number;
   discount: number;
-  deliveryCharge: number; // paid in advance by bKash/Nagad
-  codAmount: number; // paid on delivery = subtotal - discount
+  deliveryCharge: number;
+  /** Paid in advance by bKash/Nagad. COD on: delivery charge only.
+   *  COD off (any non-COD item in the order): full amount + charge. */
+  advanceAmount: number;
+  /** Collected in cash on delivery. 0 when COD is off. */
+  codAmount: number;
 }
 
 export function calcTotals(
@@ -50,9 +54,17 @@ export function calcTotals(
   coupon: CouponRule | null,
   area: Area,
   charges: DeliveryCharges,
+  codAllowed = true,
 ): OrderTotals {
   const subtotal = calcSubtotal(items);
   const discount = calcDiscount(subtotal, coupon);
   const deliveryCharge = calcDeliveryCharge(area, charges);
-  return { subtotal, discount, deliveryCharge, codAmount: subtotal - discount };
+  const payable = subtotal - discount;
+  return {
+    subtotal,
+    discount,
+    deliveryCharge,
+    advanceAmount: codAllowed ? deliveryCharge : payable + deliveryCharge,
+    codAmount: codAllowed ? payable : 0,
+  };
 }
