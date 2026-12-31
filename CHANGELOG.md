@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## Phase 3 — 2027-01-01 (full admin panel)
+
+- Dashboard: today's orders, payments waiting, to-ship, low-stock cards +
+  14-day sales chart (Dhaka-time day boundaries, cancelled/rejected excluded)
+- Orders: list with search (order no / phone / name), status filter,
+  pagination (20/page); detail page with items, payment info (TrxID, sender),
+  timeline, call/WhatsApp buttons
+- Payment verify: status buttons follow the strict state machine; verifying
+  marks payment verified; cancel/return asks what happens to the advance
+  (kept/refunded); every change is audited with optional note
+- Courier: name + tracking code on the order; printable courier slip and
+  invoice (white sheets, print CSS hides the site chrome)
+- Coupons: create/edit/delete with type, value, min order, expiry (Dhaka
+  end-of-day), usage limit (0 = unlimited), active toggle
+- Categories: add/edit, Bangla name, sort order, on/off switch
+- Customers: grouped from real orders (cancelled excluded), block/unblock a
+  phone — blocked phones cannot check out (Bangla error, tested)
+- Reports: date-range sales summary + CSV exports (orders with range,
+  all orders, products) — admin-only routes, UTF-8 BOM for Excel
+- Settings: bKash/Nagad numbers + instructions, delivery charges, contact
+  info — saving re-asks the admin password (bcrypt check) and is audited
+- Audit log page (latest 200 entries)
+- Optional Telegram new-order alert (TELEGRAM_BOT_TOKEN/TELEGRAM_CHAT_ID);
+  fire-and-forget, a failure can never fail an order (verified no-op without keys)
+- Tests: 37 passing (new: CSV escaping, admin validators, blocked phone,
+  settings wrong-password)
+
 ## Phase 2.1 — 2027-01-01 (per-product COD switch)
 
 - Product gets a `codAvailable` flag, editable in the admin product form

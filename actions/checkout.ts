@@ -12,6 +12,7 @@ import {
 import type { OrderTotals } from "@/services/pricing";
 import { checkRateLimit } from "@/services/rateLimit";
 import { findOrderForTracking, type SafeOrder } from "@/services/orders";
+import { sendNewOrderAlert } from "@/services/telegram";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -50,6 +51,17 @@ export async function placeOrderAction(input: unknown): Promise<Result<PlacedOrd
 
   try {
     const order = await createOrder(parsed.data);
+    // Owner alert — fire and forget; a failure never fails the order.
+    void sendNewOrderAlert({
+      orderNumber: order.orderNumber,
+      customerName: parsed.data.name,
+      phone: parsed.data.phone,
+      area: parsed.data.area,
+      advanceAmount: order.advanceAmount,
+      codAmount: order.codAmount,
+      method: parsed.data.paymentMethod,
+      trxId: parsed.data.trxId,
+    }).catch(() => undefined);
     return { ok: true, data: order };
   } catch (err) {
     if (err instanceof IdempotentReplay)

@@ -51,7 +51,12 @@ Admin panel: `/admin/login` — first account comes from
 | Footer phone/address placeholders | `components/layout/Footer.tsx` |
 | Demo products (seed source) | `lib/dev/demo-data.ts` |
 | Demo-mode banner | `components/ui/DemoBanner.tsx` (remove from `app/layout.tsx`) |
-| Delivery charges, bKash/Nagad numbers, instructions | Database `settings` document — admin Settings UI comes in phase 3 |
+| Delivery charges, bKash/Nagad numbers, instructions | Admin → Settings (asks your password again; every change is logged) |
+| Telegram order alerts (optional) | `.env.local` → `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (empty = off) |
+| Coupons | Admin → Coupons |
+| Block a customer phone | Admin → Customers → ব্লক করুন |
+| Courier slip / invoice print | Admin → order detail → স্লিপ / ইনভয়েস buttons |
+| Sales report + CSV backup | Admin → Reports |
 | Order statuses + allowed changes | `services/orderStatus.ts` |
 | COD on/off per product | Admin → product edit → "ক্যাশ অন ডেলিভারি (COD) চালু" checkbox |
 | Pricing/discount rules | `services/pricing.ts` |

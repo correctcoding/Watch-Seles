@@ -5,6 +5,7 @@ import mongoose from "mongoose";
 import { connectDb } from "@/lib/db";
 import { Product } from "@/models/Product";
 import { Coupon } from "@/models/Coupon";
+import { BlockedPhone } from "@/models/BlockedPhone";
 import { Order, type OrderDoc, type OrderItemDoc } from "@/models/Order";
 import { calcTotals, type CouponRule, type OrderTotals } from "./pricing";
 import { generateOrderNumber } from "./orderNumber";
@@ -111,6 +112,12 @@ export async function createOrder(
       deliveryCharge: existing.deliveryCharge,
     };
   }
+
+  const blocked = await BlockedPhone.findOne({ phone: input.phone }).lean();
+  if (blocked)
+    throw new CheckoutError(
+      "দুঃখিত, এই নম্বর থেকে অর্ডার নেওয়া যাচ্ছে না। প্রয়োজনে আমাদের সাথে যোগাযোগ করুন।",
+    );
 
   const settings = await getSettings();
   const channel = input.paymentMethod === "bkash" ? settings.bkash : settings.nagad;
