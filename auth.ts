@@ -7,8 +7,30 @@ import { connectDb } from "@/lib/db";
 import { User as UserModel } from "@/models/User";
 import { checkRateLimit } from "@/services/rateLimit";
 
+// DEV/PREVIEW ONLY: the sandbox preview shows the site inside an iframe,
+// where browsers drop SameSite=Lax cookies — login silently fails there.
+// Set DEV_IFRAME_COOKIES=true in .env.local to switch the auth cookies to
+// SameSite=None + Secure (HTTPS only). LEAVE IT EMPTY IN PRODUCTION.
+const iframeCookies = process.env.DEV_IFRAME_COOKIES === "true";
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true, // we run behind Netlify/preview proxies, not Vercel
+  ...(iframeCookies
+    ? {
+        useSecureCookies: true,
+        cookies: {
+          sessionToken: {
+            options: { sameSite: "none" as const, secure: true, httpOnly: true, path: "/" },
+          },
+          csrfToken: {
+            options: { sameSite: "none" as const, secure: true, httpOnly: true, path: "/" },
+          },
+          callbackUrl: {
+            options: { sameSite: "none" as const, secure: true, path: "/" },
+          },
+        },
+      }
+    : {}),
   session: { strategy: "jwt" },
   pages: { signIn: "/admin/login" },
   providers: [
