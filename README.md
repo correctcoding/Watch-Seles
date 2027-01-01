@@ -25,8 +25,11 @@ npm test            # unit + integration tests (starts its own MongoDB)
 npm run seed:remove # delete DEMO data only (real data untouched)
 ```
 
-Admin panel: `/admin/login` — first account comes from
-`ADMIN_SEED_PHONE` / `ADMIN_SEED_PASSWORD` after `npm run seed`.
+Login: everyone (customers AND admin) signs in at `/login` with
+**email + password**. The first admin comes from `ADMIN_EMAIL` /
+`ADMIN_PASSWORD` after `npm run seed` (created only if no admin exists;
+a changed password is never overwritten). Forgot password: `/forgot-password`
+emails a 6-digit code via Gmail SMTP (`SMTP_USER` / `SMTP_PASS`).
 
 ## Project status
 
@@ -64,7 +67,8 @@ Admin panel: `/admin/login` — first account comes from
 | Delivery/return policy texts | `app/policy/delivery/page.tsx`, `app/policy/return/page.tsx` |
 | Contact info shown on /contact | Admin → Settings |
 | Hide an abusive review | Admin → Reviews → লুকান |
-| Give a customer a temp password | Admin → Customers → অস্থায়ী পাসওয়ার্ড |
+| Customer forgot password | They use `/forgot-password` (code goes to their Gmail) |
+| Admin password change | Admin → Settings → অ্যাডমিন পাসওয়ার্ড বদলান |
 
 ## Setup guides (MongoDB Atlas, Cloudinary, Netlify)
 
@@ -96,12 +100,14 @@ Admin panel: `/admin/login` — first account comes from
 4. Site settings → Environment variables — add:
    `MONGODB_URI`, `AUTH_SECRET` (generate: `openssl rand -base64 32`),
    `NEXT_PUBLIC_SITE_URL` (your live URL),
-   `ADMIN_SEED_PHONE`, `ADMIN_SEED_PASSWORD`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD`,
+   `SMTP_USER`, `SMTP_PASS` (Gmail App Password — for password-reset emails),
    Cloudinary keys, and optionally `TELEGRAM_BOT_TOKEN`,
    `TELEGRAM_CHAT_ID`, `NEXT_PUBLIC_FB_PIXEL_ID`.
    **Leave `DEV_IFRAME_COOKIES` unset in production.**
-5. Deploy. Then open `/admin/login`, sign in, change the seed password
-   immediately, and fill Settings (payment numbers, charges, contact).
+5. Deploy. Then open `/login`, sign in with `ADMIN_EMAIL`, change the seed
+   password immediately (Admin → Settings — a warning shows until you do),
+   and fill Settings (payment numbers, charges, contact).
 
 ## Testing
 

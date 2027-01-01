@@ -12,6 +12,12 @@ const nextConfig: NextConfig = {
   },
   // Allows the live dev preview inside the sandbox; harmless in production.
   allowedDevOrigins: ["*.e2b.app"],
+  // Old admin login URL → the single /login page.
+  async redirects() {
+    return [
+      { source: "/admin/login", destination: "/login", permanent: false },
+    ];
+  },
   // Security headers on every response. X-Frame-Options is skipped in the
   // sandbox preview (DEV_IFRAME_COOKIES=true) because the preview itself
   // shows the site inside an iframe; production always sends it.

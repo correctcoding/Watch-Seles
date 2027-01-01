@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const session = await auth();
-  if (!session?.user?.id) redirect("/admin/login");
+  if (!session?.user?.id) redirect("/login");
   if (session.user.role === "admin") redirect("/admin");
 
   const [orders, wishlistIds] = await Promise.all([

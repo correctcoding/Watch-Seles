@@ -2,7 +2,11 @@
 // scrollable top nav (mobile). Every admin page ALSO calls requireAdminPage().
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { auth, signOut } from "@/auth";
+import { connectDb } from "@/lib/db";
+import { User } from "@/models/User";
+import { TriangleAlert } from "lucide-react";
 import {
   LayoutDashboard,
   Package,
@@ -34,8 +38,14 @@ const navItems = [
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const session = await auth();
-  const isAdmin = session?.user?.role === "admin";
-  if (!isAdmin) return <>{children}</>;
+  const isAdmin = session?.user?.id && session.user.role === "admin";
+  if (!isAdmin) redirect("/"); // non-admins (and visitors) never see /admin
+
+  // Warn until the seeded default password has been changed.
+  await connectDb();
+  const adminDoc = await User.findById(session.user.id)
+    .select("mustChangePassword")
+    .lean();
 
   return (
     <div className="mx-auto flex min-h-[70vh] w-full max-w-7xl flex-col md:flex-row">
@@ -61,7 +71,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           <form
             action={async () => {
               "use server";
-              await signOut({ redirectTo: "/admin/login" });
+              await signOut({ redirectTo: "/login" });
             }}
           >
             <button
@@ -74,7 +84,20 @@ export default async function AdminLayout({ children }: { children: ReactNode })
           </form>
         </nav>
       </aside>
-      <div className="min-w-0 flex-1 px-4 py-6 md:px-8">{children}</div>
+      <div className="min-w-0 flex-1 px-4 py-6 md:px-8">
+        {adminDoc?.mustChangePassword && (
+          <div className="mb-5 flex items-start gap-3 rounded-xs border border-gold bg-gold/10 p-4">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
+            <p className="font-bangla text-sm text-gold">
+              আপনি এখনো সিড করা ডিফল্ট পাসওয়ার্ড ব্যবহার করছেন — এটা নিরাপদ নয়।{" "}
+              <Link href="/admin/settings" className="underline">
+                Settings থেকে এখনই পাসওয়ার্ড বদলান।
+              </Link>
+            </p>
+          </div>
+        )}
+        {children}
+      </div>
     </div>
   );
 }

@@ -5,11 +5,12 @@ import { productsCsv } from "@/services/adminOrders";
 
 export const dynamic = "force-dynamic";
 
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   try {
     assertAdmin(await auth());
   } catch {
-    return new Response("Forbidden", { status: 403 });
+    // Non-admins (and visitors) are sent to the home page.
+    return Response.redirect(new URL("/", request.url), 302);
   }
 
   const csv = await productsCsv();

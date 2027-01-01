@@ -31,25 +31,26 @@ async function main() {
     { upsert: true },
   );
 
-  // 2) First admin from environment variables
-  const phone = process.env.ADMIN_SEED_PHONE;
-  const password = process.env.ADMIN_SEED_PASSWORD;
-  if (phone && password) {
-    const existing = await User.findOne({ phone });
-    if (!existing) {
-      await User.create({
-        name: "Admin",
-        phone,
-        passwordHash: await bcrypt.hash(password, 12),
-        role: "admin",
-        mustChangePassword: true,
-      });
-      console.log(`Admin created: ${phone} (change the password after first login!)`);
-    } else {
-      console.log(`Admin already exists: ${phone} — not touched.`);
-    }
+  // 2) First admin from environment variables.
+  // Created ONLY if no admin exists at all. NEVER overwrites anything,
+  // so a changed password is always safe.
+  const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  const existingAdmin = await User.findOne({ role: "admin" });
+  if (existingAdmin) {
+    console.log("An admin already exists — seed does not touch admin accounts.");
+  } else if (adminEmail && adminPassword) {
+    await User.create({
+      name: "Admin",
+      email: adminEmail,
+      phone: process.env.ADMIN_SEED_PHONE ?? "01000000000",
+      passwordHash: await bcrypt.hash(adminPassword, 12),
+      role: "admin",
+      mustChangePassword: true,
+    });
+    console.log(`Admin created: ${adminEmail} (change the password after first login!)`);
   } else {
-    console.log("ADMIN_SEED_PHONE / ADMIN_SEED_PASSWORD not set — admin not created.");
+    console.log("ADMIN_EMAIL / ADMIN_PASSWORD not set — admin not created.");
   }
 
   // 3) DEMO categories

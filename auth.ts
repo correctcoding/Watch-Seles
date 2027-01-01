@@ -1,5 +1,7 @@
-// Auth.js (NextAuth v5): phone/email + password login with bcrypt.
-// Login attempts are rate limited through MongoDB (serverless-safe).
+// Auth.js (NextAuth v5): EMAIL + password login with bcrypt.
+// - Login attempts are rate limited through MongoDB (serverless-safe).
+// - Sessions carry a "session version"; a password reset bumps it in the
+//   database, which invalidates every old session on the next request.
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
@@ -32,42 +34,61 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
     : {}),
   session: { strategy: "jwt" },
-  pages: { signIn: "/admin/login" },
+  pages: { signIn: "/login" },
   providers: [
     Credentials({
-      credentials: { identifier: {}, password: {} },
+      credentials: { email: {}, password: {} },
       async authorize(credentials) {
-        const identifier = String(credentials?.identifier ?? "").trim();
+        const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
-        if (!identifier || !password) return null;
+        if (!email || !password) return null;
 
-        const allowed = await checkRateLimit("login", identifier, 10, 900);
+        const allowed = await checkRateLimit("login", email, 10, 900);
         if (!allowed) return null; // too many attempts — 15 min window
 
         await connectDb();
-        const user = await UserModel.findOne({
-          $or: [{ phone: identifier }, { email: identifier.toLowerCase() }],
-        }).lean();
+        const user = await UserModel.findOne({ email }).lean();
         if (!user || user.isBlocked) return null;
 
         const passwordOk = await bcrypt.compare(password, user.passwordHash);
         if (!passwordOk) return null;
 
-        return { id: String(user._id), name: user.name, role: user.role };
+        return {
+          id: String(user._id),
+          name: user.name,
+          role: user.role === "admin" ? "admin" : "user",
+          sessionVersion: user.sessionVersion ?? 0,
+        } as never;
       },
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       if (user) {
         token.uid = user.id;
         token.role = user.role;
+        token.sv = (user as { sessionVersion?: number }).sessionVersion ?? 0;
+        return token;
+      }
+      // Existing session: die if the password was reset after login.
+      if (typeof token.uid === "string") {
+        try {
+          await connectDb();
+          const dbUser = await UserModel.findById(token.uid)
+            .select("sessionVersion isBlocked")
+            .lean();
+          if (!dbUser || dbUser.isBlocked || (dbUser.sessionVersion ?? 0) !== (token.sv ?? 0)) {
+            return null; // kills the session cookie → fully logged out
+          }
+        } catch {
+          // DB hiccup: keep the token; role checks still run on every page.
+        }
       }
       return token;
     },
     session({ session, token }) {
       if (typeof token.uid === "string") session.user.id = token.uid;
-      if (token.role === "admin" || token.role === "customer")
+      if (token.role === "admin" || token.role === "user")
         session.user.role = token.role;
       return session;
     },

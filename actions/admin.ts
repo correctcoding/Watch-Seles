@@ -24,9 +24,7 @@ import {
   upsertCategory,
   upsertCoupon,
 } from "@/services/adminMisc";
-import { AccountError, setTempPassword } from "@/services/account";
 import { setReviewHidden } from "@/services/reviews";
-import { bdPhoneSchema } from "@/validators/common";
 import { AuditLog } from "@/models/AuditLog";
 import { Types } from "mongoose";
 
@@ -37,11 +35,7 @@ const NO_ACCESS = "আপনার অ্যাডমিন অনুমতি �
 
 function toResult(err: unknown): Result {
   if (err instanceof NotAdminError) return { ok: false, error: NO_ACCESS };
-  if (
-    err instanceof OrderAdminError ||
-    err instanceof AdminMiscError ||
-    err instanceof AccountError
-  )
+  if (err instanceof OrderAdminError || err instanceof AdminMiscError)
     return { ok: false, error: err.message };
   const e = err as { issues?: { message?: string }[] };
   if (Array.isArray(e?.issues))
@@ -144,20 +138,6 @@ export async function setPhoneBlockedAction(
     return { ok: true };
   } catch (err) {
     return toResult(err);
-  }
-}
-
-export async function setTempPasswordAction(
-  phone: unknown,
-): Promise<{ ok: true; tempPassword: string } | { ok: false; error: string }> {
-  try {
-    const actor = await requireAdminAction();
-    const parsed = bdPhoneSchema.parse(phone);
-    const tempPassword = await setTempPassword(parsed, actor);
-    return { ok: true, tempPassword };
-  } catch (err) {
-    const r = toResult(err);
-    return r.ok ? { ok: false, error: GENERIC } : r;
   }
 }
 

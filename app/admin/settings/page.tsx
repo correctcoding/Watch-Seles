@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { requireAdminPage } from "@/lib/adminGuard";
 import { getSettings } from "@/services/settings";
 import SettingsForm, { type SettingsFormValues } from "@/components/admin/SettingsForm";
+import ChangePasswordForm from "@/components/account/ChangePasswordForm";
 
 export const metadata: Metadata = { title: "Settings — Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,16 @@ export default async function AdminSettingsPage() {
         পাসওয়ার্ড আবার দিতে হবে — প্রতিটি পরিবর্তন অডিট লগে থাকে।
       </p>
       <SettingsForm initial={values} />
+
+      <section className="mt-10 max-w-sm rounded-xs border border-line bg-coal p-4">
+        <h2 className="font-bangla text-sm font-semibold text-gold">
+          অ্যাডমিন পাসওয়ার্ড বদলান
+        </h2>
+        <p className="mt-1 font-bangla text-xs text-mist">
+          বর্তমান পাসওয়ার্ড দিতে হবে। সিড করা ডিফল্ট পাসওয়ার্ড অবশ্যই বদলাবেন।
+        </p>
+        <ChangePasswordForm />
+      </section>
     </div>
   );
 }

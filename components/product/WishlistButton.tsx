@@ -41,7 +41,7 @@ export default function WishlistButton({ productId }: { productId: string }) {
       {needLogin && (
         <p className="mt-1 font-bangla text-xs text-mist">
           তালিকায় রাখতে{" "}
-          <Link href="/admin/login" className="text-gold hover:underline">লগইন</Link>
+          <Link href="/login" className="text-gold hover:underline">লগইন</Link>
           {" "}বা{" "}
           <Link href="/register" className="text-gold hover:underline">অ্যাকাউন্ট খুলুন</Link>
         </p>

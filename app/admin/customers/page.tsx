@@ -5,7 +5,6 @@ import { listCustomers } from "@/services/adminMisc";
 import { formatTaka } from "@/lib/format";
 import { formatDhaka } from "@/lib/dates";
 import BlockPhoneButton from "@/components/admin/BlockPhoneButton";
-import TempPasswordButton from "@/components/admin/TempPasswordButton";
 
 export const metadata: Metadata = { title: "Customers — Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -53,10 +52,7 @@ export default async function AdminCustomersPage() {
                     {c.isBlocked ? <span className="text-bad">ব্লকড</span> : <span className="text-ok">সচল</span>}
                   </td>
                   <td className="px-3 py-2.5 text-right">
-                    <span className="flex flex-wrap justify-end gap-3">
-                      <TempPasswordButton phone={c.phone} />
-                      <BlockPhoneButton phone={c.phone} isBlocked={c.isBlocked} />
-                    </span>
+                    <BlockPhoneButton phone={c.phone} isBlocked={c.isBlocked} />
                   </td>
                 </tr>
               ))}

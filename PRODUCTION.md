@@ -49,7 +49,8 @@
 |---|---|---|
 | `MONGODB_URI` | ডাটাবেজের ঠিকানা | mongodb.com/atlas → ফ্রি ক্লাস্টার → Connect → Drivers |
 | `AUTH_SECRET` | লগইনের গোপন কোড | টার্মিনালে: `openssl rand -base64 32` |
-| `ADMIN_SEED_PHONE` / `ADMIN_SEED_PASSWORD` | প্রথম অ্যাডমিন | নিজে ঠিক করুন; সিডের পর পাসওয়ার্ড বদলান |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | প্রথম অ্যাডমিন (শুধু অ্যাডমিন না থাকলে তৈরি হয়) | নিজে ঠিক করুন; লগইনের পর পাসওয়ার্ড বদলান |
+| `SMTP_USER` / `SMTP_PASS` | পাসওয়ার্ড রিসেট ইমেইল (Gmail) | Google Account → Security → App passwords |
 | `NEXT_PUBLIC_SITE_URL` | সাইটের ঠিকানা | যেমন https://your-store.netlify.app |
 | `CLOUDINARY_*` | ছবির স্টোরেজ | cloudinary.com ফ্রি অ্যাকাউন্ট |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | নতুন অর্ডারের মেসেজ (ঐচ্ছিক) | টেলিগ্রামে @BotFather |

@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## Auth rebuild — 2027-01-01 (email login, password reset, hardened admin guard)
+
+- Single `/login` page for customers AND admin: **email + password**
+  (old `/admin/login` now redirects to `/login`); logged-in visitors on
+  `/login` are redirected by role (admin → `/admin`, user → `/`)
+- Registration: name, Gmail address, phone, password + confirm password;
+  role is ALWAYS `user` and is set server-side only
+- Forgot password (`/forgot-password`) via Nodemailer + Gmail SMTP:
+  random 6-digit code, stored only as bcrypt hash, 10-minute expiry,
+  single use, max 5 wrong tries, 3 code requests / 15 min per email,
+  identical response whether or not the email exists; a successful reset
+  bumps `sessionVersion` → every old session is logged out
+- `/admin` hardening: every admin page, server action and API route checks
+  the role server-side; non-admins **and logged-out visitors** are sent to `/`
+- First admin: seed reads `ADMIN_EMAIL` / `ADMIN_PASSWORD`, creates the
+  admin only when none exists, never overwrites a changed password;
+  a warning banner shows in the admin panel until the default password
+  is changed (change it in Admin → Settings, current password required)
+- Removed the old admin "temp password" feature (replaced by email reset)
+- Role value `customer` renamed to `user`; tests updated (58 passing)
+
 ## Phase 4 — 2027-01-01 (accounts, reviews, policies, SEO, e2e)
 
 - Customer accounts: register (`/register`), role-based login routing

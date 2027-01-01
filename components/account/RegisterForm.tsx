@@ -1,5 +1,6 @@
 "use client";
-// Registration form — registers then logs the customer straight in.
+// Registration: name, Gmail, phone, password + confirm.
+// The role is NEVER sent from here — the server always assigns "user".
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
@@ -12,29 +13,41 @@ const inputClass =
 export default function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
   async function submit() {
     setError("");
+    if (password !== confirmPassword) {
+      setError("দুটি পাসওয়ার্ড মিলছে না");
+      return;
+    }
     setPending(true);
-    const res = await registerAction({ name, phone: phone.trim(), password });
+    const res = await registerAction({
+      name,
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      password,
+      confirmPassword,
+    });
     if (!res.ok) {
       setError(res.error);
       setPending(false);
       return;
     }
     const login = await signIn("credentials", {
-      identifier: phone.trim(),
+      email: email.trim().toLowerCase(),
       password,
       redirect: false,
     });
     if (login?.error) {
-      router.push("/admin/login");
+      router.push("/login");
     } else {
-      router.push("/account");
+      router.push("/");
       router.refresh();
     }
   }
@@ -57,6 +70,15 @@ export default function RegisterForm() {
       />
       <input
         className={inputClass}
+        type="email"
+        placeholder="Gmail ঠিকানা (yourname@gmail.com)"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        required
+        autoComplete="email"
+      />
+      <input
+        className={inputClass}
         placeholder="ফোন নম্বর (01XXXXXXXXX)"
         value={phone}
         onChange={(e) => setPhone(e.target.value)}
@@ -72,6 +94,15 @@ export default function RegisterForm() {
         onChange={(e) => setPassword(e.target.value)}
         required
         minLength={8}
+        autoComplete="new-password"
+      />
+      <input
+        className={inputClass}
+        type="password"
+        placeholder="পাসওয়ার্ড আবার লিখুন"
+        value={confirmPassword}
+        onChange={(e) => setConfirmPassword(e.target.value)}
+        required
         autoComplete="new-password"
       />
       {error && (

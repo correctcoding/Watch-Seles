@@ -15,10 +15,11 @@ export interface UserDoc {
   phone: string;
   email?: string;
   passwordHash: string;
-  role: "customer" | "admin";
+  role: "user" | "admin";
   addresses: AddressDoc[];
   mustChangePassword: boolean;
   isBlocked: boolean;
+  sessionVersion: number; // bumped on password reset → old sessions die
   createdAt: Date;
   updatedAt: Date;
 }
@@ -40,10 +41,11 @@ const userSchema = new Schema<UserDoc>(
     phone: { type: String, required: true, unique: true, trim: true },
     email: { type: String, trim: true, lowercase: true, sparse: true, unique: true },
     passwordHash: { type: String, required: true },
-    role: { type: String, enum: ["customer", "admin"], default: "customer" },
+    role: { type: String, enum: ["user", "admin"], default: "user" },
     addresses: { type: [addressSchema], default: [] },
     mustChangePassword: { type: Boolean, default: false },
     isBlocked: { type: Boolean, default: false },
+    sessionVersion: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

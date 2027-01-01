@@ -7,13 +7,14 @@ import { assertAdmin, NotAdminError, type AdminActor } from "./adminAssert";
 export { assertAdmin, NotAdminError };
 export type { AdminActor, SessionLike } from "./adminAssert";
 
-/** For admin PAGES — redirects non-admins to the login page. */
+/** For admin PAGES — anyone who is not an admin (including visitors who
+ *  are not logged in) is redirected to the home page. */
 export async function requireAdminPage(): Promise<AdminActor> {
   const session = await auth();
   try {
     return assertAdmin(session);
   } catch {
-    redirect("/admin/login");
+    redirect("/");
   }
 }
 

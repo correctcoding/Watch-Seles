@@ -7,26 +7,41 @@ import {
 } from "@/validators/account";
 
 describe("registerSchema", () => {
+  const valid = {
+    name: "Rahim",
+    email: "rahim.dhk@gmail.com",
+    phone: "01712345678",
+    password: "long-enough-pw",
+    confirmPassword: "long-enough-pw",
+  };
+
   it("accepts a valid registration", () => {
-    const r = registerSchema.safeParse({
-      name: "Rahim",
-      phone: "01712345678",
-      password: "long-enough-pw",
-    });
-    expect(r.success).toBe(true);
+    expect(registerSchema.safeParse(valid).success).toBe(true);
+  });
+
+  it("rejects a non-Gmail address", () => {
+    expect(
+      registerSchema.safeParse({ ...valid, email: "rahim@yahoo.com" }).success,
+    ).toBe(false);
+  });
+
+  it("rejects mismatched passwords", () => {
+    expect(
+      registerSchema.safeParse({ ...valid, confirmPassword: "different-pw-1" })
+        .success,
+    ).toBe(false);
   });
 
   it("rejects a short password and a bad phone", () => {
     expect(
-      registerSchema.safeParse({ name: "R", phone: "0171", password: "short" })
-        .success,
+      registerSchema.safeParse({
+        ...valid,
+        password: "short",
+        confirmPassword: "short",
+      }).success,
     ).toBe(false);
     expect(
-      registerSchema.safeParse({
-        name: "Rahim",
-        phone: "01212345678",
-        password: "long-enough-pw",
-      }).success,
+      registerSchema.safeParse({ ...valid, phone: "01212345678" }).success,
     ).toBe(false);
   });
 });

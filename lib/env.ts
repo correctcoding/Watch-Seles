@@ -16,6 +16,9 @@ const serverEnvSchema = z.object({
   CLOUDINARY_API_SECRET: z.string().optional(),
   TELEGRAM_BOT_TOKEN: z.string().optional(),
   TELEGRAM_CHAT_ID: z.string().optional(),
+  // Gmail SMTP for password-reset emails (Google account → App Passwords).
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
 });
 
 type ServerEnv = z.infer<typeof serverEnvSchema>;

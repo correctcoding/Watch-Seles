@@ -1,8 +1,8 @@
 "use client";
-// Credentials login form (phone/email + password).
-// After login the user is routed by role: admin → panel, customer → home.
-
+// One login form for everyone (email + password).
+// After login the server-known role decides: admin → /admin, user → /.
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getSession, signIn } from "next-auth/react";
 import { Loader2 } from "lucide-react";
@@ -12,7 +12,7 @@ const inputClass =
 
 export default function LoginForm() {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -21,12 +21,12 @@ export default function LoginForm() {
     setError("");
     setPending(true);
     const res = await signIn("credentials", {
-      identifier: identifier.trim(),
+      email: email.trim().toLowerCase(),
       password,
       redirect: false,
     });
     if (res?.error) {
-      setError("ফোন/ইমেইল বা পাসওয়ার্ড ভুল, অথবা অনেকবার চেষ্টা হয়েছে।");
+      setError("ইমেইল বা পাসওয়ার্ড ভুল, অথবা অনেকবার চেষ্টা হয়েছে।");
       setPending(false);
     } else {
       const session = await getSession();
@@ -45,11 +45,12 @@ export default function LoginForm() {
     >
       <input
         className={inputClass}
-        placeholder="ফোন নম্বর বা ইমেইল"
-        value={identifier}
-        onChange={(e) => setIdentifier(e.target.value)}
+        type="email"
+        placeholder="ইমেইল (yourname@gmail.com)"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
         required
-        autoComplete="username"
+        autoComplete="email"
       />
       <input
         className={inputClass}
@@ -71,6 +72,14 @@ export default function LoginForm() {
         {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         Login
       </button>
+      <div className="flex justify-between pt-1 font-bangla text-sm">
+        <Link href="/register" className="text-gold hover:underline">
+          Create account
+        </Link>
+        <Link href="/forgot-password" className="text-mist hover:text-gold hover:underline">
+          Forgot password?
+        </Link>
+      </div>
     </form>
   );
 }

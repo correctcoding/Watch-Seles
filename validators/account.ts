@@ -1,15 +1,26 @@
-// Zod schemas for customer accounts and reviews.
+// Zod schemas for accounts, password reset and reviews.
 import { z } from "zod";
 import { bdPhoneSchema, objectIdSchema } from "./common";
 
-export const registerSchema = z.object({
-  name: z.string().trim().min(2, "নাম লিখুন").max(60),
-  phone: bdPhoneSchema,
-  password: z
-    .string()
-    .min(8, "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে")
-    .max(100),
-});
+export const gmailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(100)
+  .regex(/^[a-z0-9](\.?[a-z0-9_+-])*@gmail\.com$/, "সঠিক Gmail ঠিকানা দিন (yourname@gmail.com)");
+
+export const registerSchema = z
+  .object({
+    name: z.string().trim().min(2, "নাম লিখুন").max(60),
+    email: gmailSchema,
+    phone: bdPhoneSchema,
+    password: z.string().min(8, "পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে").max(100),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: "দুটি পাসওয়ার্ড মিলছে না",
+    path: ["confirmPassword"],
+  });
 export type RegisterInput = z.infer<typeof registerSchema>;
 
 export const changePasswordSchema = z.object({
@@ -20,6 +31,20 @@ export const changePasswordSchema = z.object({
     .max(100),
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+
+export const requestResetSchema = z.object({ email: gmailSchema });
+
+export const resetPasswordSchema = z
+  .object({
+    email: gmailSchema,
+    code: z.string().trim().regex(/^\d{6}$/, "৬ সংখ্যার কোডটি দিন"),
+    newPassword: z.string().min(8, "নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে").max(100),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: "দুটি পাসওয়ার্ড মিলছে না",
+    path: ["confirmPassword"],
+  });
 
 export const reviewSchema = z.object({
   productId: objectIdSchema,

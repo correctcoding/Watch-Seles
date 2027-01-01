@@ -25,7 +25,7 @@ export default async function RegisterPage() {
       <RegisterForm />
       <p className="mt-6 text-center font-bangla text-sm text-mist">
         আগেই অ্যাকাউন্ট আছে?{" "}
-        <Link href="/admin/login" className="text-gold hover:underline">লগইন করুন</Link>
+        <Link href="/login" className="text-gold hover:underline">লগইন করুন</Link>
       </p>
     </div>
   );

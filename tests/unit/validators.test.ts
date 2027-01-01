@@ -46,7 +46,7 @@ describe("checkout schema blocks operator injection", () => {
 describe("admin guard", () => {
   it("rejects missing session and non-admin roles", () => {
     expect(() => assertAdmin(null)).toThrow(NotAdminError);
-    expect(() => assertAdmin({ user: { id: "1", role: "customer" } })).toThrow(NotAdminError);
+    expect(() => assertAdmin({ user: { id: "1", role: "user" } })).toThrow(NotAdminError);
     expect(() => assertAdmin({ user: { role: "admin" } })).toThrow(NotAdminError);
   });
   it("accepts an admin session", () => {
