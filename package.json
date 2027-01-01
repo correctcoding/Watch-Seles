@@ -11,7 +11,8 @@
     "dev:db": "node lib/dev/run-local-db.mjs",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
     "seed:remove": "tsx --env-file=.env.local scripts/seed-remove.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "tsx --env-file=.env.local tests/e2e/checkout-flow.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -33,6 +34,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "mongodb-memory-server": "^12.1.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.18",

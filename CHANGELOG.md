@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## Phase 4 — 2027-01-01 (accounts, reviews, policies, SEO, e2e)
+
+- Customer accounts: register (`/register`), role-based login routing
+  (admin → panel, customer → storefront), account page with order history,
+  wishlist and change-password; admin can hand out a temp password
+  (shown once, forces a change, audited)
+- Wishlist: heart button on product pages, saved per logged-in user
+- Reviews: ONLY from delivered orders — order number + phone must match a
+  delivered order containing the product; one review per order+product;
+  "যাচাইকৃত ক্রেতা" badge; admin moderation page (hide/show, audited)
+- Policy pages: delivery & return (Bangla, placeholders clearly marked),
+  contact page fed live from Settings; footer links updated
+- SEO: sitemap.xml, robots.txt, Product JSON-LD structured data
+- Optional Facebook Pixel (NEXT_PUBLIC_FB_PIXEL_ID) with Purchase event;
+  loads nothing when the key is empty
+- Security headers (nosniff, referrer-policy, permissions-policy,
+  X-Frame-Options in production)
+- Playwright e2e: real browser flow product → cart → checkout → success →
+  verify → shipped → delivered → tracking (PASSED); `npm run e2e`
+- Lighthouse mobile (homepage, in sandbox): Performance 57, A11y 100 —
+  perf below the 85 target in this environment; optimization pending
+- Tests: 49 passing (new: account/review validators, duplicate phone,
+  review honesty rules, temp password)
+- README: full Atlas + Cloudinary + Netlify deployment guide
+
 ## Phase 3 — 2027-01-01 (full admin panel)
 
 - Dashboard: today's orders, payments waiting, to-ship, low-stock cards +

@@ -24,6 +24,11 @@ import {
   upsertCategory,
   upsertCoupon,
 } from "@/services/adminMisc";
+import { AccountError, setTempPassword } from "@/services/account";
+import { setReviewHidden } from "@/services/reviews";
+import { bdPhoneSchema } from "@/validators/common";
+import { AuditLog } from "@/models/AuditLog";
+import { Types } from "mongoose";
 
 type Result = { ok: true } | { ok: false; error: string };
 
@@ -32,7 +37,11 @@ const NO_ACCESS = "আপনার অ্যাডমিন অনুমতি �
 
 function toResult(err: unknown): Result {
   if (err instanceof NotAdminError) return { ok: false, error: NO_ACCESS };
-  if (err instanceof OrderAdminError || err instanceof AdminMiscError)
+  if (
+    err instanceof OrderAdminError ||
+    err instanceof AdminMiscError ||
+    err instanceof AccountError
+  )
     return { ok: false, error: err.message };
   const e = err as { issues?: { message?: string }[] };
   if (Array.isArray(e?.issues))
@@ -132,6 +141,43 @@ export async function setPhoneBlockedAction(
     const data = blockPhoneSchema.parse(input);
     await setPhoneBlocked(data.phone, blocked, data.reason, actor);
     revalidatePath("/admin/customers");
+    return { ok: true };
+  } catch (err) {
+    return toResult(err);
+  }
+}
+
+export async function setTempPasswordAction(
+  phone: unknown,
+): Promise<{ ok: true; tempPassword: string } | { ok: false; error: string }> {
+  try {
+    const actor = await requireAdminAction();
+    const parsed = bdPhoneSchema.parse(phone);
+    const tempPassword = await setTempPassword(parsed, actor);
+    return { ok: true, tempPassword };
+  } catch (err) {
+    const r = toResult(err);
+    return r.ok ? { ok: false, error: GENERIC } : r;
+  }
+}
+
+export async function setReviewHiddenAction(
+  reviewId: unknown,
+  hidden: boolean,
+): Promise<Result> {
+  try {
+    const actor = await requireAdminAction();
+    if (typeof reviewId !== "string" || !/^[a-f0-9]{24}$/i.test(reviewId))
+      return { ok: false, error: GENERIC };
+    await setReviewHidden(reviewId, hidden);
+    await AuditLog.create({
+      actor: new Types.ObjectId(actor.id),
+      actorName: actor.name,
+      action: hidden ? "review.hide" : "review.show",
+      targetType: "Review",
+      targetId: reviewId,
+    });
+    revalidatePath("/admin/reviews");
     return { ok: true };
   } catch (err) {
     return toResult(err);

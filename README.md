@@ -61,7 +61,50 @@ Admin panel: `/admin/login` — first account comes from
 | COD on/off per product | Admin → product edit → "ক্যাশ অন ডেলিভারি (COD) চালু" checkbox |
 | Pricing/discount rules | `services/pricing.ts` |
 | Checkout labels/texts (Bangla) | `components/checkout/CheckoutForm.tsx` |
+| Delivery/return policy texts | `app/policy/delivery/page.tsx`, `app/policy/return/page.tsx` |
+| Contact info shown on /contact | Admin → Settings |
+| Hide an abusive review | Admin → Reviews → লুকান |
+| Give a customer a temp password | Admin → Customers → অস্থায়ী পাসওয়ার্ড |
 
 ## Setup guides (MongoDB Atlas, Cloudinary, Netlify)
 
-Added in phases 2–4, when each service is actually wired in.
+### 1. MongoDB Atlas (database)
+
+1. Create a free account at <https://www.mongodb.com/cloud/atlas> → Build a
+   Database → **M0 Free** → region Singapore (closest to BD).
+2. Database Access → Add New Database User (username + strong password).
+3. Network Access → Add IP → **0.0.0.0/0** (required for Netlify).
+4. Database → Connect → Drivers → copy the connection string, put your
+   password in it, and set it as `MONGODB_URI`. **That's the only change** —
+   the code is identical in dev and production.
+5. Run `npm run seed` once against Atlas to create the admin user.
+
+### 2. Cloudinary (image hosting — optional but recommended)
+
+1. Free account at <https://cloudinary.com> → Dashboard.
+2. Copy **Cloud name / API Key / API Secret** into
+   `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+3. Without these keys, production upload shows a clear error (it never
+   silently saves to the server disk).
+
+### 3. Netlify (hosting)
+
+1. Push this folder to a GitHub repository.
+2. <https://app.netlify.com> → Add new site → Import from GitHub.
+3. Build command `npm run build`, publish directory `.next`
+   (Netlify detects Next.js automatically via its runtime).
+4. Site settings → Environment variables — add:
+   `MONGODB_URI`, `AUTH_SECRET` (generate: `openssl rand -base64 32`),
+   `NEXT_PUBLIC_SITE_URL` (your live URL),
+   `ADMIN_SEED_PHONE`, `ADMIN_SEED_PASSWORD`,
+   Cloudinary keys, and optionally `TELEGRAM_BOT_TOKEN`,
+   `TELEGRAM_CHAT_ID`, `NEXT_PUBLIC_FB_PIXEL_ID`.
+   **Leave `DEV_IFRAME_COOKIES` unset in production.**
+5. Deploy. Then open `/admin/login`, sign in, change the seed password
+   immediately, and fill Settings (payment numbers, charges, contact).
+
+## Testing
+
+- `npm test` — unit + integration (needs no setup; uses an in-memory MongoDB)
+- `npm run e2e` — real-browser Playwright flow (needs `npm run dev:db`,
+  a seeded DB and the production server running on port 3000)

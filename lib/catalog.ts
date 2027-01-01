@@ -73,6 +73,20 @@ export async function getProductBySlug(slug: string): Promise<Product | undefine
   return toProduct(doc, await categoryMap());
 }
 
+/** Products by id (wishlist). Keeps the input order, skips missing ones. */
+export async function getProductsByIds(ids: string[]): Promise<Product[]> {
+  if (ids.length === 0) return [];
+  await connectDb();
+  const docs = await ProductModel.find({ _id: { $in: ids }, ...PUBLIC_FILTER })
+    .lean<ProductDoc[]>();
+  const categories = await categoryMap();
+  const byId = new Map(docs.map((d) => [String(d._id), d]));
+  return ids
+    .map((id) => byId.get(id))
+    .filter((d): d is ProductDoc => !!d)
+    .map((d) => toProduct(d, categories));
+}
+
 export async function getNewArrivals(limit = 4): Promise<Product[]> {
   await connectDb();
   const docs = await ProductModel.find({ ...PUBLIC_FILTER, isNewArrival: true })

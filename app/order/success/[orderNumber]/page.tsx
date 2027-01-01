@@ -7,6 +7,7 @@ import { CheckCircle2, Clock } from "lucide-react";
 import { getOrderByNumber } from "@/services/orders";
 import { formatTaka } from "@/lib/format";
 import { formatDhaka } from "@/lib/dates";
+import PurchaseEvent from "@/components/analytics/PurchaseEvent";
 
 export const metadata: Metadata = { title: "Order Received" };
 export const dynamic = "force-dynamic";
@@ -22,6 +23,10 @@ export default async function OrderSuccessPage({ params }: SuccessPageProps) {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+      <PurchaseEvent
+        value={order.subtotal - order.discount + order.deliveryCharge}
+        orderNumber={order.orderNumber}
+      />
       <div className="text-center">
         <CheckCircle2 className="mx-auto h-12 w-12 text-ok" aria-hidden />
         <h1 className="mt-4 font-display text-3xl">Order Received</h1>

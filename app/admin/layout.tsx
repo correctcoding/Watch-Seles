@@ -13,6 +13,7 @@ import {
   BarChart3,
   Settings,
   ScrollText,
+  MessageSquare,
   LogOut,
 } from "lucide-react";
 
@@ -25,6 +26,7 @@ const navItems = [
   { href: "/admin/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/admin/reports", label: "Reports", icon: BarChart3 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
   { href: "/admin/audit", label: "Audit Log", icon: ScrollText },

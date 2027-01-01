@@ -4,7 +4,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import { Menu, X, ShoppingBag, User } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useCart } from "@/components/cart/CartProvider";
 
@@ -47,6 +47,13 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-1">
+          <Link
+            href="/account"
+            className="p-2 text-ivory transition-colors hover:text-gold"
+            aria-label="My account"
+          >
+            <User className="h-5 w-5" aria-hidden />
+          </Link>
           <button
             type="button"
             className="relative p-2 text-ivory transition-colors hover:text-gold"

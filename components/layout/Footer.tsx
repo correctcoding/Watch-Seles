@@ -46,12 +46,11 @@ export default function Footer() {
             Contact
           </h2>
           <ul className="mt-4 space-y-2">
-            <li>ফোন: [ফোন নম্বর এখানে বসবে]</li>
-            <li>WhatsApp: [WhatsApp নম্বর এখানে বসবে]</li>
-            <li>ঠিকানা: [ঠিকানা এখানে বসবে]</li>
-            <li className="pt-2 text-xs">
-              ডেলিভারি, রিটার্ন ও প্রাইভেসি পলিসি পেজ শিগগির যোগ হবে (ফেজ ৪)।
-            </li>
+            <li><Link className="hover:text-gold" href="/contact">যোগাযোগ</Link></li>
+            <li><Link className="hover:text-gold" href="/policy/delivery">ডেলিভারি নীতি</Link></li>
+            <li><Link className="hover:text-gold" href="/policy/return">রিটার্ন নীতি</Link></li>
+            <li><Link className="hover:text-gold" href="/track-order">অর্ডার ট্র্যাক</Link></li>
+            <li><Link className="hover:text-gold" href="/account">আমার অ্যাকাউন্ট</Link></li>
           </ul>
         </div>
       </div>

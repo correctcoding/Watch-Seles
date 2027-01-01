@@ -7,6 +7,7 @@ import Footer from "@/components/layout/Footer";
 import DemoBanner from "@/components/ui/DemoBanner";
 import { CartProvider } from "@/components/cart/CartProvider";
 import CartDrawer from "@/components/cart/CartDrawer";
+import FbPixel from "@/components/analytics/FbPixel";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const playfair = Playfair_Display({
@@ -48,6 +49,7 @@ export default function RootLayout({
     >
       <body className="flex min-h-screen flex-col">
         <CartProvider>
+          <FbPixel />
           <DemoBanner />
           <Header />
           <main className="flex-1">{children}</main>
